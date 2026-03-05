@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大雅國小 606 親師座談會</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const App = () => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [scrolled, setScrolled] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 20);
+                window.addEventListener('scroll', handleScroll);
+                // 初始化圖標
+                setTimeout(() => lucide.createIcons(), 100);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            useEffect(() => {
+                lucide.createIcons(); // 每次選單切換重新渲染圖標
+            }, [isMenuOpen, scrolled]);
+
+            const schedule = [
+                { date: '4/22 - 4/23', event: '期中考', type: 'exam', color: 'from-pink-400 to-rose-500', icon: 'award' },
+                { date: '4/30', event: '期中班遊', type: 'trip', color: 'from-orange-400 to-amber-500', icon: 'map' },
+                { date: '6/2 - 6/3', event: '期末考', type: 'exam', color: 'from-pink-400 to-rose-500', icon: 'award' },
+                { date: '6/5', event: '期末班遊', type: 'trip', color: 'from-orange-400 to-amber-500', icon: 'map' },
+                { date: '6/11', event: '畢業典禮', type: 'special', color: 'from-purple-400 to-indigo-500', icon: 'star' },
+            ];
+
+            const expenses = [
+                { item: '國語生字甲乙本', cost: 65 },
+                { item: '國作', cost: 50 },
+                { item: '數作、數卷', cost: 100 },
+                { item: '自卷、自練', cost: 110 },
+                { item: '社卷、社練', cost: 100 },
+                { item: '美勞材料', cost: 22 },
+                { item: '作文簿', cost: 10 },
+                { item: '影印費', cost: 100 },
+                { item: '雜項', cost: 43 },
+            ];
+
+            const suggestions = [
+                { text: "穩定作息", icon: "⏰" },
+                { text: "討論 3C 規範", icon: "📱" },
+                { text: "肯定孩子表現", icon: "👏" }
+            ];
+
+            const NavItem = ({ href, children, iconName }) => (
+                <a 
+                    href={href} 
+                    className="flex items-center gap-2 px-4 py-2 text-slate-700 font-medium hover:text-orange-500 transition-all duration-300 hover:scale-105"
+                    onClick={() => setIsMenuOpen(false)}
+                >
+                    <i data-lucide={iconName} className="w-4 h-4"></i>
+                    <span>{children}</span>
+                </a>
+            );
+
+            return (
+                <div className="min-h-screen bg-[#FFFDF9] text-slate-800 selection:bg-orange-200">
+                    {/* 浮動裝飾背景 */}
+                    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+                        <div className="absolute top-20 -left-20 w-64 h-64 bg-yellow-200/30 rounded-full blur-3xl"></div>
+                        <div className="absolute bottom-40 -right-20 w-80 h-80 bg-orange-200/20 rounded-full blur-3xl animate-bounce" style={{animationDuration: '8s'}}></div>
+                    </div>
+
+                    {/* Navigation */}
+                    <nav className={`fixed top-0 w-full transition-all duration-500 z-50 ${scrolled ? 'bg-white/90 backdrop-blur-lg shadow-lg py-2' : 'bg-transparent py-4'}`}>
+                        <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
+                            <div className="flex items-center gap-2 font-black text-2xl tracking-tighter text-orange-600 group cursor-pointer">
+                                <div className="bg-orange-500 text-white p-1.5 rounded-lg group-hover:rotate-12 transition-transform">
+                                    <i data-lucide="smile"></i>
+                                </div>
+                                <span>大雅 606</span>
+                            </div>
+                            
+                            <div className="hidden md:flex items-center gap-2 bg-white/50 p-1 rounded-full border border-orange-100 shadow-sm">
+                                <NavItem href="#intro" iconName="book-open">理念</NavItem>
+                                <NavItem href="#calendar" iconName="calendar">行事曆</NavItem>
+                                <NavItem href="#finance" iconName="dollar-sign">班費</NavItem>
+                                <NavItem href="#advice" iconName="heart">建議</NavItem>
+                            </div>
+
+                            <button className="md:hidden p-2 text-orange-600" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+                                <i data-lucide={isMenuOpen ? "x" : "menu"}></i>
+                            </button>
+                        </div>
+
+                        {/* Mobile Menu */}
+                        {isMenuOpen && (
+                            <div className="md:hidden bg-white/95 backdrop-blur-xl border-b py-6 px-6 flex flex-col gap-4">
+                                <NavItem href="#intro" iconName="book-open">教學理念</NavItem>
+                                <NavItem href="#calendar" iconName="calendar">重要行事</NavItem>
+                                <NavItem href="#finance" iconName="dollar-sign">班費明細</NavItem>
+                                <NavItem href="#advice" iconName="heart">家長建議</NavItem>
+                            </div>
+                        )}
+                    </nav>
+
+                    {/* Hero Section */}
+                    <header className="relative pt-40 pb-24 px-6 overflow-hidden text-center">
+                        <div className="max-w-4xl mx-auto relative z-10">
+                            <div className="inline-flex items-center gap-2 bg-orange-100 text-orange-600 px-4 py-1.5 rounded-full text-sm font-bold mb-6 animate-bounce">
+                                <i data-lucide="sparkles" className="w-4 h-4"></i> 114 學年度第二學期
+                            </div>
+                            <h1 className="text-5xl md:text-7xl font-black mb-8 text-slate-900 leading-[1.1]">
+                                跟著老師一起<br />
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-pink-500 to-purple-600">
+                                    培養新時代競爭力
+                                </span>
+                            </h1>
+                            <p className="text-xl md:text-2xl text-slate-600 mb-12 max-w-2xl mx-auto leading-relaxed">
+                                擁抱改變的能力，讓我們陪孩子走完國小的最後一哩路。
+                            </p>
+                            <div className="flex flex-wrap justify-center gap-4">
+                                <a href="#calendar" className="px-8 py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl font-bold shadow-xl shadow-orange-200 transition-all hover:-translate-y-1 active:scale-95">
+                                    查看行事曆
+                                </a>
+                                <div className="px-8 py-4 bg-white text-slate-700 border-2 border-slate-100 rounded-2xl font-bold flex items-center gap-2 shadow-sm">
+                                    <i data-lucide="map-pin" className="text-orange-500"></i> 大雅國小 六年六班
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="max-w-6xl mx-auto px-6 py-12 space-y-32 relative z-10">
+                        {/* Intro */}
+                        <section id="intro" className="scroll-mt-32 text-center max-w-3xl mx-auto">
+                            <div className="bg-white p-10 md:p-16 rounded-[3rem] shadow-2xl shadow-orange-100 border border-white relative overflow-hidden group">
+                                <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-orange-400 to-pink-500"></div>
+                                <div className="inline-block p-4 bg-orange-50 rounded-2xl text-orange-500 mb-8 transform transition-transform group-hover:rotate-6">
+                                    <i data-lucide="book-open" className="w-10 h-10"></i>
+                                </div>
+                                <h2 className="text-3xl font-black mb-8">致家長的一封信</h2>
+                                <div className="relative">
+                                    <span className="absolute -top-6 -left-2 text-6xl text-orange-200 font-serif">“</span>
+                                    <p className="text-xl text-slate-600 leading-[2] font-medium relative z-10">
+                                        感謝家長過去一年半的支持與鼓勵，<br />
+                                        最後一個學期，請再多協助我們，<br />
+                                        一起為孩子建立更好的未來。
+                                    </p>
+                                    <span className="absolute -bottom-10 -right-2 text-6xl text-orange-200 font-serif">”</span>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Calendar */}
+                        <section id="calendar" className="scroll-mt-32">
+                            <div className="mb-12">
+                                <h2 className="text-4xl font-black flex items-center gap-3">
+                                    <i data-lucide="calendar" className="text-orange-500 w-9 h-9"></i> 重要行事曆
+                                </h2>
+                                <p className="text-slate-500 mt-2 text-lg font-medium">陪伴孩子掌握每一個關鍵時刻</p>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                <div className="lg:col-span-2 space-y-4">
+                                    {schedule.map((item, idx) => (
+                                        <div key={idx} className="group flex items-center gap-6 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-50 hover:shadow-xl hover:border-orange-100 transition-all duration-300 hover:-translate-y-1">
+                                            <div className={`w-20 h-20 shrink-0 bg-gradient-to-br ${item.color} rounded-2xl flex flex-col items-center justify-center text-white shadow-lg transform group-hover:rotate-3 transition-transform`}>
+                                                <span className="text-xs opacity-80 font-bold uppercase tracking-widest">{item.type === 'exam' ? 'Exam' : 'Fun'}</span>
+                                                <i data-lucide={item.icon} className="w-5 h-5 my-1"></i>
+                                            </div>
+                                            <div className="flex-1">
+                                                <div className="text-sm font-bold text-orange-500 mb-1 flex items-center gap-1 uppercase tracking-wider">
+                                                    <i data-lucide="clock" className="w-3.5 h-3.5"></i> {item.date}
+                                                </div>
+                                                <div className="text-2xl font-black text-slate-800">{item.event}</div>
+                                            </div>
+                                            <div className="hidden sm:block">
+                                                <div className="w-10 h-10 rounded-full border-2 border-slate-100 flex items-center justify-center text-slate-300 group-hover:border-orange-200 group-hover:text-orange-500 transition-colors">
+                                                    <i data-lucide="chevron-right" className="w-6 h-6"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                
+                                <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-8 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden">
+                                    <h3 className="text-2xl font-bold mb-8 flex items-center gap-2 text-orange-400">
+                                        <i data-lucide="sparkles"></i> 親師合作提醒
+                                    </h3>
+                                    <ul className="space-y-6">
+                                        {[
+                                            "考前一週請減少孩子 3C 娛樂時間",
+                                            "班遊行前通知將於活動前兩週發放",
+                                            "畢業典禮誠摯邀請家長共同見證"
+                                        ].map((text, i) => (
+                                            <li key={i} className="flex gap-4">
+                                                <div className="w-6 h-6 shrink-0 bg-orange-500 rounded-full flex items-center justify-center text-xs font-bold italic">!</div>
+                                                <p className="text-slate-300 leading-relaxed">{text}</p>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Finance */}
+                        <section id="finance" className="scroll-mt-32">
+                            <div className="bg-white rounded-[3rem] shadow-2xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
+                                <div className="p-10 md:p-12 border-b bg-gradient-to-r from-slate-50 to-white flex flex-col md:flex-row md:items-center justify-between gap-6">
+                                    <div>
+                                        <h2 className="text-4xl font-black flex items-center gap-3">
+                                            <i data-lucide="dollar-sign" className="text-emerald-500 w-9 h-9"></i> 班費收支明細
+                                        </h2>
+                                        <p className="text-slate-500 mt-2 font-medium italic">透明公開，為了給孩子最優質的學習材料</p>
+                                    </div>
+                                    <div className="bg-emerald-500 text-white px-8 py-4 rounded-2xl shadow-lg shadow-emerald-100 text-center">
+                                        <div className="text-xs opacity-80 font-bold uppercase tracking-widest mb-1">Total Amount</div>
+                                        <div className="text-3xl font-black">NT$ 600</div>
+                                    </div>
+                                </div>
+                                <div className="p-0 overflow-x-auto">
+                                    <table className="w-full text-left">
+                                        <thead>
+                                            <tr className="bg-slate-50 text-slate-400 text-xs uppercase tracking-[0.2em] font-bold">
+                                                <th className="px-10 py-6">項目內容 Item Description</th>
+                                                <th className="px-10 py-6 text-right">單價 Price</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100">
+                                            {expenses.map((row, idx) => (
+                                                <tr key={idx} className="hover:bg-orange-50/30 transition-colors group">
+                                                    <td className="px-10 py-5 font-bold text-slate-700 flex items-center gap-3 group-hover:text-orange-600 transition-colors">
+                                                        <div className="w-2 h-2 rounded-full bg-slate-200 group-hover:bg-orange-400"></div>
+                                                        {row.item}
+                                                    </td>
+                                                    <td className="px-10 py-5 text-right text-slate-500 font-bold">{row.cost}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Advice */}
+                        <section id="advice" className="scroll-mt-32 bg-gradient-to-br from-orange-400 to-rose-500 rounded-[4rem] p-10 md:p-20 text-white relative overflow-hidden">
+                            <div className="relative z-10 flex flex-col lg:flex-row gap-16 items-center">
+                                <div className="lg:w-1/3 text-center lg:text-left">
+                                    <div className="inline-block p-4 bg-white/20 backdrop-blur-md rounded-3xl mb-6">
+                                        <i data-lucide="heart" className="w-12 h-12"></i>
+                                    </div>
+                                    <h2 className="text-4xl font-black mb-6 leading-tight">給家長的<br />生活小建議</h2>
+                                    <p className="text-orange-100 text-lg">
+                                        國小階段的最後幾個月，您的陪伴與穩定是孩子最大的動力。
+                                    </p>
+                                </div>
+                                <div className="lg:w-2/3 grid grid-cols-1 sm:grid-cols-3 gap-6 w-full text-center">
+                                    {suggestions.map((item, idx) => (
+                                        <div key={idx} className="group bg-white/10 backdrop-blur-md p-8 rounded-[2.5rem] border border-white/20 hover:bg-white hover:text-slate-800 transition-all duration-500 hover:-translate-y-2 cursor-default">
+                                            <div className="text-4xl mb-6 group-hover:scale-125 transition-transform duration-500 inline-block">{item.icon}</div>
+                                            <p className="font-black text-xl leading-snug">{item.text}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+
+                    <footer className="bg-white border-t border-slate-100 py-16 px-6 text-center">
+                        <div className="max-w-xl mx-auto">
+                            <h3 className="font-black text-2xl text-slate-900 mb-4">大雅國小 六年六班</h3>
+                            <p className="text-slate-500 font-medium mb-8 uppercase tracking-widest text-sm">Class Meeting 2026 Spring</p>
+                            <div className="h-1 w-20 bg-orange-500 mx-auto rounded-full mb-8"></div>
+                            <p className="text-slate-400 text-sm">陪伴孩子勇敢迎接新挑戰，讓我們一起加油！</p>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
